@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 — AI Predictions</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --text: #e8eaf0;
+    --muted: #6b7a99;
+    --orange: #ff6b18;
+    --blue: #3b82f6;
+    --gray: #6b7a99;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --gold: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #0d1b35 50%, #0a0e1a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .header-trophy { font-size: 2.5rem; margin-bottom: 0.4rem; }
+
+  header h1 {
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--orange), #ffb347, var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1rem 1.5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .stat { text-align: center; }
+  .stat-value { font-size: 1.4rem; font-weight: 800; color: var(--orange); }
+  .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* ── CONTROLS ── */
+  .controls {
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  input[type="search"] {
+    width: 100%;
+    padding: 0.6rem 0.75rem 0.6rem 2.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="search"]:focus { border-color: var(--orange); }
+  input[type="search"]::placeholder { color: var(--muted); }
+
+  .filter-group {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 0.5rem 0.9rem;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .filter-btn:hover { border-color: var(--orange); color: var(--text); }
+  .filter-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 600; }
+
+  /* ── DATE GROUPS ── */
+  .main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1.5rem 3rem;
+  }
+
+  .date-section { margin-bottom: 2.5rem; }
+
+  .date-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .date-heading .date-label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .date-heading .match-count {
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+  }
+
+  .date-heading .today-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--orange);
+    background: rgba(255,107,24,0.12);
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255,107,24,0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+  }
+
+  /* ── MATCH CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: #2a3a5a;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .card.upset::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--yellow), var(--orange));
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.85rem;
+  }
+
+  .group-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 0.2rem 0.6rem;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .match-num {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  /* teams row */
+  .teams {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    gap: 0.5rem;
+  }
+
+  .team {
+    flex: 1;
+    text-align: center;
+  }
+
+  .team-flag { font-size: 1.6rem; display: block; margin-bottom: 0.3rem; line-height: 1; }
+
+  .team-name {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .team-elo {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+
+  .vs-separator {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 0 0.25rem;
+    flex-shrink: 0;
+  }
+
+  /* probability bars */
+  .prob-bars {
+    margin-bottom: 0.85rem;
+  }
+
+  .prob-row {
+    display: flex;
+    gap: 4px;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+
+  .prob-seg {
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .prob-seg.home { background: var(--orange); }
+  .prob-seg.draw { background: var(--gray); }
+  .prob-seg.away { background: var(--blue); }
+
+  .prob-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+  }
+
+  .prob-label { text-align: center; flex: 1; }
+  .prob-label .pct { font-weight: 700; }
+  .prob-label.home .pct { color: var(--orange); }
+  .prob-label.draw .pct { color: var(--gray); }
+  .prob-label.away .pct { color: var(--blue); }
+  .prob-label .lname { color: var(--muted); font-size: 0.65rem; display: block; }
+
+  /* pick row */
+  .pick-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .pick-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .pick-name {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .pick-conf {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+  }
+
+  .tags {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .tag {
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 0.2rem 0.55rem;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .tag.lock { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+  .tag.lean { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .tag.tossup { background: rgba(107,114,153,0.2); color: var(--muted); border: 1px solid var(--border); }
+  .tag.upset { background: rgba(234,179,8,0.15); color: #fbbf24; border: 1px solid rgba(234,179,8,0.3); }
+
+  .stadium-line {
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  /* no results */
+  .no-results {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+
+  .no-results svg { margin-bottom: 1rem; opacity: 0.4; }
+  .no-results p { font-size: 1rem; }
+
+  /* legend */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 0.75rem 1.5rem;
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 0.35rem; }
+  .legend-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* scroll to top */
+  #scrollTop {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(255,107,24,0.4);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+  }
+  #scrollTop.visible { opacity: 1; transform: translateY(0); }
+  #scrollTop svg { color: #fff; }
+
+  @media (max-width: 500px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .stats-bar { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-trophy">🏆</div>
+  <h1>World Cup 2026 AI Predictions</h1>
+  <p>XGBoost model · Elo + form + head-to-head features · Generated <span id="genDate"></span></p>
+</header>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat"><div class="stat-value" id="statTotal">72</div><div class="stat-label">Matches</div></div>
+  <div class="stat"><div class="stat-value" id="statLocks">—</div><div class="stat-label">Locks</div></div>
+  <div class="stat"><div class="stat-value" id="statLeans">—</div><div class="stat-label">Leans</div></div>
+  <div class="stat"><div class="stat-value" id="statTossups">—</div><div class="stat-label">Toss-Ups</div></div>
+  <div class="stat"><div class="stat-value" id="statUpsets">—</div><div class="stat-label">Upset Picks</div></div>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="search" id="searchInput" placeholder="Search team..." autocomplete="off">
+  </div>
+  <div class="filter-group" id="groupFilters"></div>
+  <div class="filter-group" id="tagFilters">
+    <button class="filter-btn active" data-tag="all">All</button>
+    <button class="filter-btn" data-tag="LOCK">🔒 Locks</button>
+    <button class="filter-btn" data-tag="LEAN">📊 Leans</button>
+    <button class="filter-btn" data-tag="TOSS-UP">⚖️ Toss-Ups</button>
+    <button class="filter-btn" data-tag="upset">⚠️ Upsets</button>
+  </div>
+</div>
+
+<div class="main" id="main"></div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div> LOCK ≥60% confidence</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div> LEAN 45–60%</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6b7a99"></div> TOSS-UP &lt;45%</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div> Upset pick (model favors ELO underdog)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ff6b18"></div> Home win probability</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div> Away win probability</div>
+</div>
+
+<button id="scrollTop" aria-label="Scroll to top">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+
+<script>
+// ── EMBEDDED DATA ────────────────────────────────────────────────────────────
+const PREDICTIONS = {"generated": "2026-06-17", "matches": [{"match_number": "Match 1", "date": "2026-06-11", "group": "Group A", "stadium": "Mexico City Stadium", "home": "Mexico", "away": "South Africa", "p_home": 70.6, "p_draw": 19.7, "p_away": 9.7, "pick": "Mexico", "confidence": 70.6, "tag": "LOCK", "upset": false, "home_elo": 1922.0, "away_elo": 1653.0}, {"match_number": "Match 2", "date": "2026-06-11", "group": "Group A", "stadium": "Estadio Guadalajara", "home": "Korea Republic", "away": "Czechia", "p_home": 40.7, "p_draw": 27.4, "p_away": 31.9, "pick": "Korea Republic", "confidence": 40.7, "tag": "TOSS-UP", "upset": false, "home_elo": 1864.0, "away_elo": 1784.0}, {"match_number": "Match 3", "date": "2026-06-12", "group": "Group B", "stadium": "Toronto Stadium", "home": "Canada", "away": "Bosnia and Herzegovina", "p_home": 65.6, "p_draw": 20.9, "p_away": 13.5, "pick": "Canada", "confidence": 65.6, "tag": "LOCK", "upset": false, "home_elo": 1858.0, "away_elo": 1637.0}, {"match_number": "Match 4", "date": "2026-06-12", "group": "Group D", "stadium": "Los Angeles Stadium", "home": "USA", "away": "Paraguay", "p_home": 40.4, "p_draw": 31.0, "p_away": 28.6, "pick": "USA", "confidence": 40.4, "tag": "TOSS-UP", "upset": false, "home_elo": 1845.0, "away_elo": 1805.0}, {"match_number": "Match 5", "date": "2026-06-13", "group": "Group C", "stadium": "Boston Stadium", "home": "Haiti", "away": "Scotland", "p_home": 22.7, "p_draw": 24.8, "p_away": 52.4, "pick": "Scotland", "confidence": 52.4, "tag": "LEAN", "upset": false, "home_elo": 1656.0, "away_elo": 1785.0}, {"match_number": "Match 6", "date": "2026-06-13", "group": "Group D", "stadium": "BC Place Vancouver", "home": "Australia", "away": "Türkiye", "p_home": 37.0, "p_draw": 27.3, "p_away": 35.7, "pick": "Australia", "confidence": 37.0, "tag": "TOSS-UP", "upset": false, "home_elo": 1873.0, "away_elo": 1864.0}, {"match_number": "Match 7", "date": "2026-06-13", "group": "Group C", "stadium": "New York New Jersey Stadium", "home": "Brazil", "away": "Morocco", "p_home": 52.0, "p_draw": 24.3, "p_away": 23.8, "pick": "Brazil", "confidence": 52.0, "tag": "LEAN", "upset": false, "home_elo": 2066.0, "away_elo": 1942.0}, {"match_number": "Match 8", "date": "2026-06-13", "group": "Group B", "stadium": "San Francisco Bay Area Stadium", "home": "Qatar", "away": "Switzerland", "p_home": 8.7, "p_draw": 15.2, "p_away": 76.1, "pick": "Switzerland", "confidence": 76.1, "tag": "LOCK", "upset": false, "home_elo": 1578.0, "away_elo": 1913.0}, {"match_number": "Match 9", "date": "2026-06-14", "group": "Group E", "stadium": "Philadelphia Stadium", "home": "Côte d'Ivoire", "away": "Ecuador", "p_home": 23.3, "p_draw": 23.1, "p_away": 53.6, "pick": "Ecuador", "confidence": 53.6, "tag": "LEAN", "upset": false, "home_elo": 1816.0, "away_elo": 1931.0}, {"match_number": "Match 10", "date": "2026-06-14", "group": "Group E", "stadium": "Houston Stadium", "home": "Germany", "away": "Curaçao", "p_home": 86.1, "p_draw": 8.3, "p_away": 5.6, "pick": "Germany", "confidence": 86.1, "tag": "LOCK", "upset": false, "home_elo": 1990.0, "away_elo": 1548.0}, {"match_number": "Match 11", "date": "2026-06-14", "group": "Group F", "stadium": "Dallas Stadium", "home": "Netherlands", "away": "Japan", "p_home": 41.6, "p_draw": 27.3, "p_away": 31.1, "pick": "Netherlands", "confidence": 41.6, "tag": "TOSS-UP", "upset": false, "home_elo": 1983.0, "away_elo": 1965.0}, {"match_number": "Match 12", "date": "2026-06-14", "group": "Group F", "stadium": "Estadio Monterrey", "home": "Sweden", "away": "Tunisia", "p_home": 41.8, "p_draw": 27.7, "p_away": 30.5, "pick": "Sweden", "confidence": 41.8, "tag": "TOSS-UP", "upset": false, "home_elo": 1794.0, "away_elo": 1721.0}, {"match_number": "Match 13", "date": "2026-06-15", "group": "Group H", "stadium": "Miami Stadium", "home": "Saudi Arabia", "away": "Uruguay", "p_home": 10.3, "p_draw": 17.7, "p_away": 72.0, "pick": "Uruguay", "confidence": 72.0, "tag": "LOCK", "upset": false, "home_elo": 1674.0, "away_elo": 1929.0}, {"match_number": "Match 14", "date": "2026-06-15", "group": "Group H", "stadium": "Atlanta Stadium", "home": "Spain", "away": "Cabo Verde", "p_home": 81.7, "p_draw": 11.9, "p_away": 6.4, "pick": "Spain", "confidence": 81.7, "tag": "LOCK", "upset": false, "home_elo": 2122.0, "away_elo": 1637.0}, {"match_number": "Match 15", "date": "2026-06-15", "group": "Group G", "stadium": "Los Angeles Stadium", "home": "IR Iran", "away": "New Zealand", "p_home": 66.1, "p_draw": 20.6, "p_away": 13.3, "pick": "IR Iran", "confidence": 66.1, "tag": "LOCK", "upset": false, "home_elo": 1878.0, "away_elo": 1690.0}, {"match_number": "Match 16", "date": "2026-06-15", "group": "Group G", "stadium": "Seattle Stadium", "home": "Belgium", "away": "Egypt", "p_home": 60.9, "p_draw": 22.7, "p_away": 16.4, "pick": "Belgium", "confidence": 60.9, "tag": "LOCK", "upset": false, "home_elo": 1973.0, "away_elo": 1782.0}, {"match_number": "Match 17", "date": "2026-06-16", "group": "Group I", "stadium": "New York New Jersey Stadium", "home": "France", "away": "Senegal", "p_home": 63.2, "p_draw": 20.6, "p_away": 16.2, "pick": "France", "confidence": 63.2, "tag": "LOCK", "upset": false, "home_elo": 2081.0, "away_elo": 1863.0}, {"match_number": "Match 18", "date": "2026-06-16", "group": "Group I", "stadium": "Boston Stadium", "home": "Iraq", "away": "Norway", "p_home": 14.2, "p_draw": 19.8, "p_away": 66.1, "pick": "Norway", "confidence": 66.1, "tag": "LOCK", "upset": false, "home_elo": 1689.0, "away_elo": 1903.0}, {"match_number": "Match 19", "date": "2026-06-16", "group": "Group J", "stadium": "Kansas City Stadium", "home": "Argentina", "away": "Algeria", "p_home": 73.3, "p_draw": 17.2, "p_away": 9.6, "pick": "Argentina", "confidence": 73.3, "tag": "LOCK", "upset": false, "home_elo": 2145.0, "away_elo": 1873.0}, {"match_number": "Match 20", "date": "2026-06-16", "group": "Group J", "stadium": "San Francisco Bay Area Stadium", "home": "Austria", "away": "Jordan", "p_home": 67.9, "p_draw": 18.4, "p_away": 13.7, "pick": "Austria", "confidence": 67.9, "tag": "LOCK", "upset": false, "home_elo": 1892.0, "away_elo": 1707.0}, {"match_number": "Match 21", "date": "2026-06-17", "group": "Group L", "stadium": "Toronto Stadium", "home": "Ghana", "away": "Panama", "p_home": 17.6, "p_draw": 20.8, "p_away": 61.6, "pick": "Panama", "confidence": 61.6, "tag": "LOCK", "upset": false, "home_elo": 1629.0, "away_elo": 1771.0}, {"match_number": "Match 22", "date": "2026-06-17", "group": "Group L", "stadium": "Dallas Stadium", "home": "England", "away": "Croatia", "p_home": 50.4, "p_draw": 25.6, "p_away": 23.9, "pick": "England", "confidence": 50.4, "tag": "LEAN", "upset": false, "home_elo": 2023.0, "away_elo": 1934.0}, {"match_number": "Match 23", "date": "2026-06-17", "group": "Group K", "stadium": "Houston Stadium", "home": "Portugal", "away": "Congo DR", "p_home": 77.0, "p_draw": 14.6, "p_away": 8.4, "pick": "Portugal", "confidence": 77.0, "tag": "LOCK", "upset": false, "home_elo": 2023.0, "away_elo": 1697.0}, {"match_number": "Match 24", "date": "2026-06-17", "group": "Group K", "stadium": "Mexico City Stadium", "home": "Uzbekistan", "away": "Colombia", "p_home": 10.9, "p_draw": 18.2, "p_away": 70.9, "pick": "Colombia", "confidence": 70.9, "tag": "LOCK", "upset": false, "home_elo": 1776.0, "away_elo": 2029.0}, {"match_number": "Match 25", "date": "2026-06-18", "group": "Group A", "stadium": "Atlanta Stadium", "home": "Czechia", "away": "South Africa", "p_home": 52.0, "p_draw": 26.3, "p_away": 21.7, "pick": "Czechia", "confidence": 52.0, "tag": "LEAN", "upset": false, "home_elo": 1784.0, "away_elo": 1653.0}, {"match_number": "Match 26", "date": "2026-06-18", "group": "Group B", "stadium": "Los Angeles Stadium", "home": "Switzerland", "away": "Bosnia and Herzegovina", "p_home": 70.9, "p_draw": 17.9, "p_away": 11.2, "pick": "Switzerland", "confidence": 70.9, "tag": "LOCK", "upset": false, "home_elo": 1913.0, "away_elo": 1637.0}, {"match_number": "Match 27", "date": "2026-06-18", "group": "Group B", "stadium": "BC Place Vancouver", "home": "Canada", "away": "Qatar", "p_home": 73.0, "p_draw": 18.2, "p_away": 8.8, "pick": "Canada", "confidence": 73.0, "tag": "LOCK", "upset": false, "home_elo": 1858.0, "away_elo": 1578.0}, {"match_number": "Match 28", "date": "2026-06-18", "group": "Group A", "stadium": "Estadio Guadalajara", "home": "Mexico", "away": "Korea Republic", "p_home": 45.4, "p_draw": 27.2, "p_away": 27.4, "pick": "Mexico", "confidence": 45.4, "tag": "LEAN", "upset": false, "home_elo": 1922.0, "away_elo": 1864.0}, {"match_number": "Match 29", "date": "2026-06-19", "group": "Group C", "stadium": "Philadelphia Stadium", "home": "Brazil", "away": "Haiti", "p_home": 86.6, "p_draw": 8.9, "p_away": 4.6, "pick": "Brazil", "confidence": 86.6, "tag": "LOCK", "upset": false, "home_elo": 2066.0, "away_elo": 1656.0}, {"match_number": "Match 30", "date": "2026-06-19", "group": "Group C", "stadium": "Boston Stadium", "home": "Scotland", "away": "Morocco", "p_home": 15.6, "p_draw": 24.1, "p_away": 60.3, "pick": "Morocco", "confidence": 60.3, "tag": "LOCK", "upset": false, "home_elo": 1785.0, "away_elo": 1942.0}, {"match_number": "Match 31", "date": "2026-06-19", "group": "Group D", "stadium": "San Francisco Bay Area Stadium", "home": "Türkiye", "away": "Paraguay", "p_home": 43.8, "p_draw": 24.7, "p_away": 31.5, "pick": "Türkiye", "confidence": 43.8, "tag": "TOSS-UP", "upset": false, "home_elo": 1864.0, "away_elo": 1805.0}, {"match_number": "Match 32", "date": "2026-06-19", "group": "Group D", "stadium": "Seattle Stadium", "home": "USA", "away": "Australia", "p_home": 35.1, "p_draw": 28.7, "p_away": 36.2, "pick": "Australia", "confidence": 36.2, "tag": "TOSS-UP", "upset": false, "home_elo": 1845.0, "away_elo": 1873.0}, {"match_number": "Match 33", "date": "2026-06-20", "group": "Group E", "stadium": "Toronto Stadium", "home": "Germany", "away": "Côte d'Ivoire", "p_home": 58.6, "p_draw": 23.2, "p_away": 18.1, "pick": "Germany", "confidence": 58.6, "tag": "LEAN", "upset": false, "home_elo": 1990.0, "away_elo": 1816.0}, {"match_number": "Match 34", "date": "2026-06-20", "group": "Group E", "stadium": "Kansas City Stadium", "home": "Ecuador", "away": "Curaçao", "p_home": 82.8, "p_draw": 11.2, "p_away": 5.9, "pick": "Ecuador", "confidence": 82.8, "tag": "LOCK", "upset": false, "home_elo": 1931.0, "away_elo": 1548.0}, {"match_number": "Match 35", "date": "2026-06-20", "group": "Group F", "stadium": "Houston Stadium", "home": "Netherlands", "away": "Sweden", "p_home": 56.7, "p_draw": 27.8, "p_away": 15.4, "pick": "Netherlands", "confidence": 56.7, "tag": "LEAN", "upset": false, "home_elo": 1983.0, "away_elo": 1794.0}, {"match_number": "Match 36", "date": "2026-06-20", "group": "Group F", "stadium": "Estadio Monterrey", "home": "Tunisia", "away": "Japan", "p_home": 9.9, "p_draw": 18.9, "p_away": 71.2, "pick": "Japan", "confidence": 71.2, "tag": "LOCK", "upset": false, "home_elo": 1721.0, "away_elo": 1965.0}, {"match_number": "Match 37", "date": "2026-06-21", "group": "Group H", "stadium": "Miami Stadium", "home": "Uruguay", "away": "Cabo Verde", "p_home": 74.0, "p_draw": 16.1, "p_away": 9.8, "pick": "Uruguay", "confidence": 74.0, "tag": "LOCK", "upset": false, "home_elo": 1929.0, "away_elo": 1637.0}, {"match_number": "Match 38", "date": "2026-06-21", "group": "Group H", "stadium": "Atlanta Stadium", "home": "Spain", "away": "Saudi Arabia", "p_home": 83.6, "p_draw": 10.2, "p_away": 6.2, "pick": "Spain", "confidence": 83.6, "tag": "LOCK", "upset": false, "home_elo": 2122.0, "away_elo": 1674.0}, {"match_number": "Match 39", "date": "2026-06-21", "group": "Group G", "stadium": "Los Angeles Stadium", "home": "Belgium", "away": "IR Iran", "p_home": 53.1, "p_draw": 21.6, "p_away": 25.3, "pick": "Belgium", "confidence": 53.1, "tag": "LEAN", "upset": false, "home_elo": 1973.0, "away_elo": 1878.0}, {"match_number": "Match 40", "date": "2026-06-21", "group": "Group G", "stadium": "BC Place Vancouver", "home": "New Zealand", "away": "Egypt", "p_home": 25.2, "p_draw": 26.7, "p_away": 48.0, "pick": "Egypt", "confidence": 48.0, "tag": "LEAN", "upset": false, "home_elo": 1690.0, "away_elo": 1782.0}, {"match_number": "Match 41", "date": "2026-06-22", "group": "Group I", "stadium": "New York New Jersey Stadium", "home": "Norway", "away": "Senegal", "p_home": 40.2, "p_draw": 27.2, "p_away": 32.6, "pick": "Norway", "confidence": 40.2, "tag": "TOSS-UP", "upset": false, "home_elo": 1903.0, "away_elo": 1863.0}, {"match_number": "Match 42", "date": "2026-06-22", "group": "Group I", "stadium": "Philadelphia Stadium", "home": "France", "away": "Iraq", "p_home": 82.4, "p_draw": 11.1, "p_away": 6.6, "pick": "France", "confidence": 82.4, "tag": "LOCK", "upset": false, "home_elo": 2081.0, "away_elo": 1689.0}, {"match_number": "Match 43", "date": "2026-06-22", "group": "Group J", "stadium": "Dallas Stadium", "home": "Argentina", "away": "Austria", "p_home": 74.2, "p_draw": 15.8, "p_away": 10.0, "pick": "Argentina", "confidence": 74.2, "tag": "LOCK", "upset": false, "home_elo": 2145.0, "away_elo": 1892.0}, {"match_number": "Match 44", "date": "2026-06-22", "group": "Group J", "stadium": "San Francisco Bay Area Stadium", "home": "Jordan", "away": "Algeria", "p_home": 13.0, "p_draw": 21.4, "p_away": 65.6, "pick": "Algeria", "confidence": 65.6, "tag": "LOCK", "upset": false, "home_elo": 1707.0, "away_elo": 1873.0}, {"match_number": "Match 45", "date": "2026-06-23", "group": "Group L", "stadium": "Boston Stadium", "home": "England", "away": "Ghana", "p_home": 79.9, "p_draw": 13.2, "p_away": 6.9, "pick": "England", "confidence": 79.9, "tag": "LOCK", "upset": false, "home_elo": 2023.0, "away_elo": 1629.0}, {"match_number": "Match 46", "date": "2026-06-23", "group": "Group L", "stadium": "Toronto Stadium", "home": "Panama", "away": "Croatia", "p_home": 19.2, "p_draw": 22.5, "p_away": 58.3, "pick": "Croatia", "confidence": 58.3, "tag": "LEAN", "upset": false, "home_elo": 1771.0, "away_elo": 1934.0}, {"match_number": "Match 47", "date": "2026-06-23", "group": "Group K", "stadium": "Houston Stadium", "home": "Portugal", "away": "Uzbekistan", "p_home": 70.9, "p_draw": 17.7, "p_away": 11.4, "pick": "Portugal", "confidence": 70.9, "tag": "LOCK", "upset": false, "home_elo": 2023.0, "away_elo": 1776.0}, {"match_number": "Match 48", "date": "2026-06-23", "group": "Group K", "stadium": "Estadio Guadalajara", "home": "Colombia", "away": "Congo DR", "p_home": 77.1, "p_draw": 14.5, "p_away": 8.4, "pick": "Colombia", "confidence": 77.1, "tag": "LOCK", "upset": false, "home_elo": 2029.0, "away_elo": 1697.0}, {"match_number": "Match 49", "date": "2026-06-24", "group": "Group C", "stadium": "Miami Stadium", "home": "Scotland", "away": "Brazil", "p_home": 10.0, "p_draw": 20.3, "p_away": 69.8, "pick": "Brazil", "confidence": 69.8, "tag": "LOCK", "upset": false, "home_elo": 1785.0, "away_elo": 2066.0}, {"match_number": "Match 50", "date": "2026-06-24", "group": "Group C", "stadium": "Atlanta Stadium", "home": "Morocco", "away": "Haiti", "p_home": 75.1, "p_draw": 15.4, "p_away": 9.5, "pick": "Morocco", "confidence": 75.1, "tag": "LOCK", "upset": false, "home_elo": 1942.0, "away_elo": 1656.0}, {"match_number": "Match 51", "date": "2026-06-24", "group": "Group B", "stadium": "BC Place Vancouver", "home": "Switzerland", "away": "Canada", "p_home": 43.8, "p_draw": 25.1, "p_away": 31.1, "pick": "Switzerland", "confidence": 43.8, "tag": "TOSS-UP", "upset": false, "home_elo": 1913.0, "away_elo": 1858.0}, {"match_number": "Match 52", "date": "2026-06-24", "group": "Group B", "stadium": "Seattle Stadium", "home": "Bosnia and Herzegovina", "away": "Qatar", "p_home": 39.2, "p_draw": 29.2, "p_away": 31.6, "pick": "Bosnia and Herzegovina", "confidence": 39.2, "tag": "TOSS-UP", "upset": false, "home_elo": 1637.0, "away_elo": 1578.0}, {"match_number": "Match 53", "date": "2026-06-24", "group": "Group A", "stadium": "Mexico City Stadium", "home": "Czechia", "away": "Mexico", "p_home": 20.4, "p_draw": 23.0, "p_away": 56.6, "pick": "Mexico", "confidence": 56.6, "tag": "LEAN", "upset": false, "home_elo": 1784.0, "away_elo": 1922.0}, {"match_number": "Match 54", "date": "2026-06-24", "group": "Group A", "stadium": "Estadio Monterrey", "home": "South Africa", "away": "Korea Republic", "p_home": 14.3, "p_draw": 20.4, "p_away": 65.3, "pick": "Korea Republic", "confidence": 65.3, "tag": "LOCK", "upset": false, "home_elo": 1653.0, "away_elo": 1864.0}, {"match_number": "Match 55", "date": "2026-06-25", "group": "Group E", "stadium": "Philadelphia Stadium", "home": "Curaçao", "away": "Côte d'Ivoire", "p_home": 8.2, "p_draw": 13.6, "p_away": 78.2, "pick": "Côte d'Ivoire", "confidence": 78.2, "tag": "LOCK", "upset": false, "home_elo": 1548.0, "away_elo": 1816.0}, {"match_number": "Match 56", "date": "2026-06-25", "group": "Group E", "stadium": "New York New Jersey Stadium", "home": "Ecuador", "away": "Germany", "p_home": 28.4, "p_draw": 23.2, "p_away": 48.4, "pick": "Germany", "confidence": 48.4, "tag": "LEAN", "upset": false, "home_elo": 1931.0, "away_elo": 1990.0}, {"match_number": "Match 57", "date": "2026-06-25", "group": "Group F", "stadium": "Dallas Stadium", "home": "Japan", "away": "Sweden", "p_home": 55.3, "p_draw": 25.9, "p_away": 18.8, "pick": "Japan", "confidence": 55.3, "tag": "LEAN", "upset": false, "home_elo": 1965.0, "away_elo": 1794.0}, {"match_number": "Match 58", "date": "2026-06-25", "group": "Group F", "stadium": "Kansas City Stadium", "home": "Tunisia", "away": "Netherlands", "p_home": 8.7, "p_draw": 16.5, "p_away": 74.8, "pick": "Netherlands", "confidence": 74.8, "tag": "LOCK", "upset": false, "home_elo": 1721.0, "away_elo": 1983.0}, {"match_number": "Match 59", "date": "2026-06-25", "group": "Group D", "stadium": "Los Angeles Stadium", "home": "Türkiye", "away": "USA", "p_home": 37.2, "p_draw": 28.9, "p_away": 33.9, "pick": "Türkiye", "confidence": 37.2, "tag": "TOSS-UP", "upset": false, "home_elo": 1864.0, "away_elo": 1845.0}, {"match_number": "Match 60", "date": "2026-06-25", "group": "Group D", "stadium": "San Francisco Bay Area Stadium", "home": "Paraguay", "away": "Australia", "p_home": 28.4, "p_draw": 27.9, "p_away": 43.6, "pick": "Australia", "confidence": 43.6, "tag": "TOSS-UP", "upset": false, "home_elo": 1805.0, "away_elo": 1873.0}, {"match_number": "Match 61", "date": "2026-06-26", "group": "Group I", "stadium": "Boston Stadium", "home": "Norway", "away": "France", "p_home": 19.6, "p_draw": 25.0, "p_away": 55.4, "pick": "France", "confidence": 55.4, "tag": "LEAN", "upset": false, "home_elo": 1903.0, "away_elo": 2081.0}, {"match_number": "Match 62", "date": "2026-06-26", "group": "Group I", "stadium": "Toronto Stadium", "home": "Senegal", "away": "Iraq", "p_home": 57.3, "p_draw": 22.5, "p_away": 20.1, "pick": "Senegal", "confidence": 57.3, "tag": "LEAN", "upset": false, "home_elo": 1863.0, "away_elo": 1689.0}, {"match_number": "Match 63", "date": "2026-06-26", "group": "Group G", "stadium": "Seattle Stadium", "home": "Egypt", "away": "IR Iran", "p_home": 25.7, "p_draw": 26.6, "p_away": 47.7, "pick": "IR Iran", "confidence": 47.7, "tag": "LEAN", "upset": false, "home_elo": 1782.0, "away_elo": 1878.0}, {"match_number": "Match 64", "date": "2026-06-26", "group": "Group G", "stadium": "BC Place Vancouver", "home": "New Zealand", "away": "Belgium", "p_home": 9.4, "p_draw": 15.1, "p_away": 75.6, "pick": "Belgium", "confidence": 75.6, "tag": "LOCK", "upset": false, "home_elo": 1690.0, "away_elo": 1973.0}, {"match_number": "Match 65", "date": "2026-06-26", "group": "Group H", "stadium": "Houston Stadium", "home": "Cabo Verde", "away": "Saudi Arabia", "p_home": 33.6, "p_draw": 26.9, "p_away": 39.5, "pick": "Saudi Arabia", "confidence": 39.5, "tag": "TOSS-UP", "upset": false, "home_elo": 1637.0, "away_elo": 1674.0}, {"match_number": "Match 66", "date": "2026-06-26", "group": "Group H", "stadium": "Estadio Guadalajara", "home": "Uruguay", "away": "Spain", "p_home": 14.4, "p_draw": 22.6, "p_away": 63.0, "pick": "Spain", "confidence": 63.0, "tag": "LOCK", "upset": false, "home_elo": 1929.0, "away_elo": 2122.0}, {"match_number": "Match 67", "date": "2026-06-27", "group": "Group L", "stadium": "New York New Jersey Stadium", "home": "Panama", "away": "England", "p_home": 7.1, "p_draw": 18.0, "p_away": 74.9, "pick": "England", "confidence": 74.9, "tag": "LOCK", "upset": false, "home_elo": 1771.0, "away_elo": 2023.0}, {"match_number": "Match 68", "date": "2026-06-27", "group": "Group L", "stadium": "Philadelphia Stadium", "home": "Croatia", "away": "Ghana", "p_home": 78.4, "p_draw": 13.1, "p_away": 8.6, "pick": "Croatia", "confidence": 78.4, "tag": "LOCK", "upset": false, "home_elo": 1934.0, "away_elo": 1629.0}, {"match_number": "Match 69", "date": "2026-06-27", "group": "Group J", "stadium": "Kansas City Stadium", "home": "Algeria", "away": "Austria", "p_home": 33.5, "p_draw": 25.5, "p_away": 40.9, "pick": "Austria", "confidence": 40.9, "tag": "TOSS-UP", "upset": false, "home_elo": 1873.0, "away_elo": 1892.0}, {"match_number": "Match 70", "date": "2026-06-27", "group": "Group J", "stadium": "Dallas Stadium", "home": "Jordan", "away": "Argentina", "p_home": 6.6, "p_draw": 9.8, "p_away": 83.5, "pick": "Argentina", "confidence": 83.5, "tag": "LOCK", "upset": false, "home_elo": 1707.0, "away_elo": 2145.0}, {"match_number": "Match 71", "date": "2026-06-27", "group": "Group K", "stadium": "Miami Stadium", "home": "Colombia", "away": "Portugal", "p_home": 38.8, "p_draw": 22.8, "p_away": 38.4, "pick": "Colombia", "confidence": 38.8, "tag": "TOSS-UP", "upset": false, "home_elo": 2029.0, "away_elo": 2023.0}, {"match_number": "Match 72", "date": "2026-06-27", "group": "Group K", "stadium": "Atlanta Stadium", "home": "Congo DR", "away": "Uzbekistan", "p_home": 30.7, "p_draw": 25.5, "p_away": 43.8, "pick": "Uzbekistan", "confidence": 43.8, "tag": "TOSS-UP", "upset": false, "home_elo": 1697.0, "away_elo": 1776.0}]};
+
+// ── FLAG MAP ─────────────────────────────────────────────────────────────────
+const FLAGS = {
+  "Argentina": "🇦🇷", "Australia": "🇦🇺", "Austria": "🇦🇹", "Belgium": "🇧🇪",
+  "Bosnia and Herzegovina": "🇧🇦", "Brazil": "🇧🇷", "Cabo Verde": "🇨🇻",
+  "Canada": "🇨🇦", "Colombia": "🇨🇴", "Congo DR": "🇨🇩", "Croatia": "🇭🇷",
+  "Czechia": "🇨🇿", "Ecuador": "🇪🇨", "Egypt": "🇪🇬", "England": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+  "France": "🇫🇷", "Germany": "🇩🇪", "Ghana": "🇬🇭", "Haiti": "🇭🇹",
+  "IR Iran": "🇮🇷", "Iraq": "🇮🇶", "Japan": "🇯🇵", "Jordan": "🇯🇴",
+  "Korea Republic": "🇰🇷", "Mexico": "🇲🇽", "Morocco": "🇲🇦",
+  "Netherlands": "🇳🇱", "New Zealand": "🇳🇿", "Norway": "🇳🇴",
+  "Panama": "🇵🇦", "Paraguay": "🇵🇾", "Portugal": "🇵🇹", "Qatar": "🇶🇦",
+  "Saudi Arabia": "🇸🇦", "Scotland": "🏴󠁧󠁢󠁳󠁣󠁴󠁿", "Senegal": "🇸🇳",
+  "South Africa": "🇿🇦", "Spain": "🇪🇸", "Sweden": "🇸🇪",
+  "Switzerland": "🇨🇭", "Tunisia": "🇹🇳", "Türkiye": "🇹🇷",
+  "USA": "🇺🇸", "Uruguay": "🇺🇾", "Uzbekistan": "🇺🇿",
+  "Algeria": "🇩🇿", "Curaçao": "🇨🇼", "Côte d'Ivoire": "🇨🇮",
+};
+
+const flag = t => FLAGS[t] || "🏳";
+
+// ── DATE FORMATTING ──────────────────────────────────────────────────────────
+function fmtDate(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+
+function isToday(iso) {
+  const today = new Date().toISOString().slice(0, 10);
+  return iso === today;
+}
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let activeGroup = 'all';
+let activeTag = 'all';
+let searchQuery = '';
+
+// ── INIT STATS ───────────────────────────────────────────────────────────────
+function initStats() {
+  const m = PREDICTIONS.matches;
+  document.getElementById('genDate').textContent = PREDICTIONS.generated;
+  document.getElementById('statTotal').textContent = m.length;
+  document.getElementById('statLocks').textContent = m.filter(x => x.tag === 'LOCK').length;
+  document.getElementById('statLeans').textContent = m.filter(x => x.tag === 'LEAN').length;
+  document.getElementById('statTossups').textContent = m.filter(x => x.tag === 'TOSS-UP').length;
+  document.getElementById('statUpsets').textContent = m.filter(x => x.upset).length;
+}
+
+// ── BUILD GROUP FILTERS ───────────────────────────────────────────────────────
+function initGroupFilters() {
+  const groups = [...new Set(PREDICTIONS.matches.map(m => m.group))].sort();
+  const wrap = document.getElementById('groupFilters');
+  const all = document.createElement('button');
+  all.className = 'filter-btn active';
+  all.dataset.group = 'all';
+  all.textContent = 'All Groups';
+  wrap.appendChild(all);
+  groups.forEach(g => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.dataset.group = g;
+    btn.textContent = g;
+    wrap.appendChild(btn);
+  });
+
+  wrap.addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    wrap.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeGroup = btn.dataset.group;
+    render();
+  });
+}
+
+// ── TAG FILTER EVENTS ─────────────────────────────────────────────────────────
+document.getElementById('tagFilters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('#tagFilters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeTag = btn.dataset.tag;
+  render();
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value.toLowerCase();
+  render();
+});
+
+// ── FILTER ────────────────────────────────────────────────────────────────────
+function filtered() {
+  return PREDICTIONS.matches.filter(m => {
+    if (activeGroup !== 'all' && m.group !== activeGroup) return false;
+    if (activeTag === 'LOCK' && m.tag !== 'LOCK') return false;
+    if (activeTag === 'LEAN' && m.tag !== 'LEAN') return false;
+    if (activeTag === 'TOSS-UP' && m.tag !== 'TOSS-UP') return false;
+    if (activeTag === 'upset' && !m.upset) return false;
+    if (searchQuery) {
+      const q = searchQuery;
+      if (!m.home.toLowerCase().includes(q) && !m.away.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+// ── CARD ──────────────────────────────────────────────────────────────────────
+function makeCard(m) {
+  const card = document.createElement('div');
+  card.className = 'card' + (m.upset ? ' upset' : '');
+
+  const tagClass = { 'LOCK': 'lock', 'LEAN': 'lean', 'TOSS-UP': 'tossup' }[m.tag] || 'tossup';
+
+  card.innerHTML = `
+    <div class="card-meta">
+      <span class="group-badge">${m.group}</span>
+      <span class="match-num">${m.match_number}</span>
+    </div>
+    <div class="teams">
+      <div class="team">
+        <span class="team-flag">${flag(m.home)}</span>
+        <div class="team-name">${m.home}</div>
+        <div class="team-elo">ELO ${m.home_elo}</div>
+      </div>
+      <div class="vs-separator">VS</div>
+      <div class="team">
+        <span class="team-flag">${flag(m.away)}</span>
+        <div class="team-name">${m.away}</div>
+        <div class="team-elo">ELO ${m.away_elo}</div>
+      </div>
+    </div>
+    <div class="prob-bars">
+      <div class="prob-row">
+        <div class="prob-seg home" style="width:${m.p_home}%"></div>
+        <div class="prob-seg draw" style="width:${m.p_draw}%"></div>
+        <div class="prob-seg away" style="width:${m.p_away}%"></div>
+      </div>
+      <div class="prob-labels">
+        <div class="prob-label home">
+          <span class="pct">${m.p_home}%</span>
+          <span class="lname">Home</span>
+        </div>
+        <div class="prob-label draw">
+          <span class="pct">${m.p_draw}%</span>
+          <span class="lname">Draw</span>
+        </div>
+        <div class="prob-label away">
+          <span class="pct">${m.p_away}%</span>
+          <span class="lname">Away</span>
+        </div>
+      </div>
+    </div>
+    <div class="pick-row">
+      <div>
+        <div class="pick-label">Pick</div>
+        <div class="pick-name">${flag(m.pick)} ${m.pick}</div>
+        <div class="pick-conf">${m.confidence}% confidence</div>
+      </div>
+      <div class="tags">
+        <span class="tag ${tagClass}">${m.tag}</span>
+        ${m.upset ? '<span class="tag upset">⚠ UPSET</span>' : ''}
+      </div>
+    </div>
+    <div class="stadium-line">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      ${m.stadium}
+    </div>
+  `;
+  return card;
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  const matches = filtered();
+
+  if (!matches.length) {
+    main.innerHTML = `
+      <div class="no-results">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <p>No matches found for your filters.</p>
+      </div>`;
+    return;
+  }
+
+  // Group by date
+  const byDate = {};
+  matches.forEach(m => {
+    if (!byDate[m.date]) byDate[m.date] = [];
+    byDate[m.date].push(m);
+  });
+
+  Object.keys(byDate).sort().forEach(date => {
+    const section = document.createElement('div');
+    section.className = 'date-section';
+
+    const heading = document.createElement('div');
+    heading.className = 'date-heading';
+    heading.innerHTML = `
+      <span class="date-label">${fmtDate(date)}</span>
+      <span class="match-count">${byDate[date].length} match${byDate[date].length > 1 ? 'es' : ''}</span>
+      ${isToday(date) ? '<span class="today-badge">Today</span>' : ''}
+    `;
+    section.appendChild(heading);
+
+    const grid = document.createElement('div');
+    grid.className = 'cards-grid';
+    byDate[date].forEach(m => grid.appendChild(makeCard(m)));
+    section.appendChild(grid);
+    main.appendChild(section);
+  });
+}
+
+// ── SCROLL TO TOP ─────────────────────────────────────────────────────────────
+const scrollBtn = document.getElementById('scrollTop');
+window.addEventListener('scroll', () => {
+  scrollBtn.classList.toggle('visible', window.scrollY > 400);
+});
+scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+initStats();
+initGroupFilters();
+render();
+
+// Scroll to today's matches on load
+setTimeout(() => {
+  const today = new Date().toISOString().slice(0, 10);
+  const badge = document.querySelector('.today-badge');
+  if (badge) badge.closest('.date-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}, 200);
+</script>
+</body>
+</html>
